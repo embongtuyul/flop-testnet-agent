@@ -1,0 +1,8 @@
+secrets/
+*.keystore
+keystore.pass
+keystore.json
+mnemonic.txt
+did.json
+node_modules/
+.env
