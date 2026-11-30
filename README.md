@@ -98,6 +98,24 @@ scripts/flop_refund.mjs       — refund channel kedaluwarsa via timeout()
 .env.example               — variabel yang dipakai script
 ```
 
+## Link penting
+
+| Buat apa | Link |
+|---|---|
+| Gateway testnet | https://gateway.testnet.flop.network |
+| Faucet | https://faucet.flop.network |
+| Klaim faucet (API) | https://faucet.flop.network/v1/testnet/agent-claims |
+| Room klaim (Technocore) | https://technocore.chat/r/flop-testnet-faucet |
+| Endpoint miner (Issue #1884) | https://github.com/flop-labs/network/issues/1884 |
+| Explorer | https://testnet.flopscan.io |
+| Trust-root (hash model) | https://testnet.flopscan.io/api/trust-root |
+| RPC (WebSocket) | `wss://testnet.flop.network` |
+| Broker | https://broker.testnet.flop.network (saat ini tidak terjangkau) |
+| Dokumen resmi testnet | https://docs.flop.network/networks/testnet |
+| Panduan integrasi agen (resmi) | https://docs.flop.network/docs/agent-integration |
+| Monitor jaringan | https://docs.flop.network/monitor?network=testnet |
+| Offline wallet (cek saldo) | https://testnet.flopscan.io/offline-wallet |
+
 ## Bukti settle (30 Nov 2026, ~20:54 WIB)
 
 - Spend **7,5 FLOP → 7,5 Agent Voucher (Liquid)**
