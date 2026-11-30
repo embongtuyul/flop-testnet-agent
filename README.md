@@ -26,7 +26,8 @@ node scripts/flop_new_wallet.mjs ./secrets/flop-testnet-wallet
 FLOP_WALLET_DIR=./secrets/flop-testnet-wallet node scripts/flop_claim.mjs
 
 # 3. Cari miner yang live (endpoint dari GitHub Issue #1884, diverifikasi info-proof)
-node scripts/flop_find_miners.mjs --limit 5
+#    Kalau GitHub API 403 (kuota tanpa token habis), set GITHUB_TOKEN dulu.
+GITHUB_TOKEN=<token> node scripts/flop_find_miners.mjs --limit 5
 
 # 4. Spend (escrow >= 3,5 FLOP — miner butuh ~1,31 FLOP buat biaya evidence)
 FLOP_WALLET_DIR=./secrets/flop-testnet-wallet bash scripts/flop_spend.sh 9.0 <MINER_SS58> <MODEL_SLUG> <MINER_HTTPS_URL>
@@ -62,6 +63,7 @@ Lihat `docs/gateway.md` buat status lengkap + daftar model.
 | Bot faucet nggak jawab challenge | Bot lagi down/sibuk (room penuh request, 0 balasan) | Tunggu, coba sekali lagi setelah ≥15 menit. Jangan spam room. |
 | `429` dari faucet | IP kena rate limit / masih dalam cooldown 24 jam | Hormati `retry-after` / `nextEligibleAt`, jangan retry loop |
 | Explorer (flopscan) 503 / data akun ngawur | Indexer explorer sering down | Verifikasi SELALU dari RPC (`flop_check_vouchers.mjs`) |
+| `GitHub API 403` di finder | Kuota tanpa token habis (60/jam per IP) | Set `GITHUB_TOKEN` (token GitHub apa pun, cuma buat baca issue publik) |
 | Dana kekunci di channel yang nggak ke-settle | Miner offline / escrow kekecilan | Refund via `computeChannel.timeout()` setelah expiry — `scripts/flop_refund.mjs` |
 
 ## Jadi saldo mainnet gimana?
