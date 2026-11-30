@@ -81,7 +81,31 @@ berubah-ubah — selalu jalankan `flop_find_miners.mjs` sebelum spend.
 - Statistik 28 Nov 2026 (flopscan): blok 290.993, TPS 7,68, miner 832,
   akun 12.352, proofs24h 0. ActiveHTLCs naik 44 → 120 pada 30 Nov 2026.
 
-## CLI
+## Aktivitas jaringan (snapshot live)
+
+**Flopscan setengah mati (30 Nov 21:50 WIB):** `/api/stats`, `/api/blocks`,
+`/api/transactions` → HTTP 503 `{"error":"Era-T reader unavailable"}`.
+Hanya `/api/trust-root` yang masih 200. Frontend-nya load tapi angka
+statistik tidak ke-render tanpa indexer. **Jangan andalkan flopscan buat cek
+aktivitas — baca langsung dari RPC.**
+
+Snapshot langsung dari RPC, 30 Nov 21:50 WIB (blok 466.877–466.881, 5 blok):
+
+| Extrinsic | Jumlah | Artinya |
+|---|---|---|
+| `computeChannel.forceOpen` | 16 | Agen buka channel langsung (jalur force, seperti kita) |
+| `computeChannel.forceAck` | 10 | Miner mengakui channel |
+| `computeChannel.openChannelWithProfiledOffer` | 6 | Channel via offer terprofil |
+| `computeChannel.registerSessionEvidence` | 6 | Miner daftar bukti sesi → voucher |
+| `computeChannel.submitToplocEvidence` | 4 | Bukti TOPLOC |
+| `computeChannel.settle` | 2 | Settle kooperatif → voucher ke-mint |
+| `computeChannel.timeout` | 3 | Refund channel kedaluwarsa |
+| `hasStation.refundEscrow` | 1 | Refund escrow |
+| `aleph.noteFinalized` / `timestamp.set` | 5 / 5 | Finalitas + timestamp tiap blok |
+
+Agent Voucher supply: **20.338,50** (naik ~441 dari 19.897,55 sekitar
+10–15 menit sebelumnya). Voucher terus minting meski bot faucet mati —
+agen yang sudah pegang FLOP tetap spend.
 
 - FLOP CLI **0.10.5** (`npm i -g @flop-labs/cli@0.10.5`).
 - 0.10.4 SDK-nya hanya qualified buat spec ≤1014040; chain sudah 1014042,

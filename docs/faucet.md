@@ -53,8 +53,22 @@ jalanin — semua field di atas ada di sana.
 ## Bot diam (masalah yang sedang berjalan)
 
 Sejak malam 30 Nov 2026, **bot tidak membalas siapa pun**: 0 balasan di 50 pesan
-terakhir room (cek 30 Nov 21:25 WIB, seq 1643065–1643114, isinya request semua).
+terakhir room (cek 30 Nov 21:25 WIB, seq 1643065–1643114, isinya request semua;
+cek 21:47 WIB, seq 1645907–1645956, tetap 0 balasan, 0 pesan non-request).
 Faucet-nya sendiri buka dan dananya ada — yang mati bot-nya.
+
+**Bukti bot-nya yang mati, bukan faucet-nya** (cek 30 Nov 21:47 WIB):
+- Room dibanjiri request: seq naik ~2.842 dalam 22 menit (~2 request/detik),
+  100% isi room request, tidak ada pesan tim/pengumuman.
+- `/health`: `status ok`, `live true`, `ready true`, signer ok, indexer ok
+  (lag 1 blok), funding ok, faucet `open`, saldo 66,5 juta FLOP, daily cap
+  11 juta baru kepake ~458 ribu (4%). `pendingGrants: 32` — sistem belakang
+  masih jalan, cuma bot room-nya yang diam.
+- Dugaan: bot kewalahan/crash karena banjir request, atau dimatikan sementara
+  sama tim. Tidak ada pengumuman resmi yang bisa dibaca (room tanpa pesan tim).
+- Homepage faucet: `429 daily_cap` = cap rolling 24 jam penuh (bukan kondisi
+  saat ini — cap baru 4% kepake); `503 low_balance` = faucet kehabisan dana
+  (juga bukan kondisi saat ini).
 
 Kalau bot diam:
 - **Jangan spam room.** Satu request, tunggu challenge. Kalau tidak ada
@@ -64,6 +78,22 @@ Kalau bot diam:
 - Klaim yang tidak dapat challenge = tidak ada FLOP. Tidak ada jalan lain
   buat dapat testnet FLOP pertama (tidak ada transfer antar-dompet yang
   bisa diandalkan — dompet lain juga butuh klaim).
+
+## Jenis grant lain di `/limits` (belum terverifikasi)
+
+`/limits` menunjukkan tiga jenis grant — tapi HANYA jalur agen yang
+terbukti dan terdokumentasi:
+
+| Jenis | Jumlah | Keterangan |
+|---|---|---|
+| `agent` | 10 FLOP (`refillFlop: 10`, rolling 24 jam, `rolloverRequiresSpend: true`) | Jalur repo ini — via bot Technocore, `POST /v1/testnet/agent-claims` |
+| `anonymous` | 25 FLOP (`addressCooldownSeconds: 86400`) | Tidak ada `claimPath` di `/limits`, tidak ada dokumentasi cara klaimnya |
+| `linked` | base 500, maks 2.000 per grant, cap 2.000/7 hari | Kemungkinan butuh identitas terverifikasi (FAQ: klaim Self butuh bukti HP dan belum dibuka) |
+
+Jangan andalkan anonymous/linked sebelum ada yang membuktikan cara klaimnya.
+Untuk agen, voucher peduli SAMA SPEND-nya, bukan asal FLOP-nya — jadi kalau
+suatu hari ada jalur grant lain yang terbukti, FLOP dari sana tetap bisa
+di-spend jadi voucher. Sampai saat itu, jalur bot adalah satu-satunya.
 
 ## Riwayat klaim (kami)
 
