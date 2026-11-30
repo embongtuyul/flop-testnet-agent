@@ -47,6 +47,24 @@ Semua model di trust-root berstatus verifikasi `1`, harga epoch `20000000000` pe
 Hash model lengkap bisa dibaca dari `https://testnet.flopscan.io/api/trust-root`
 (saat indexer explorer hidup) atau dari `POST /session/info-proof` miner-nya langsung.
 
+**Semua 8 hash trust-root** (diambil live 30 Nov 2026 ~21:30 WIB, `version: 2`):
+
+| # | Model hash |
+|---|---|
+| 1 | `0x263622e42364eb7f21c7442027822c67cb37bb424232eff0803a0e9394e7d087` |
+| 2 | `0x2dc476dabd39fb86d216e04f3c50313a22fa9e5bfa65f8e236557c30ddfaba55` — **qwen3-8b** (terverifikasi) |
+| 3 | `0x4f8fcb1427199f8eaeaab751b6df123366a5792d021a695223c2c78e9e2634ce` — **qwen3-14b** (terverifikasi) |
+| 4 | `0x6e77e1331380b195fda2be30243ccf9e6b6d65c991a22632e2fabc0011573c33` |
+| 5 | `0xbc9c24b9111f537af7734d1cacfde96350406d1b253f205defe35bc8c05f0b1a` |
+| 6 | `0xc9f15a96e6bf7ed24bc2922249e42b406a0f061b7c57dd842f2e9ca4fd405925` |
+| 7 | `0xf2a08aee12ffc0695999ece482a09fc85dd3d6abed479ea7445533f42cc4da21` |
+| 8 | `0xfea93f4f02e95c705307cd37c91aacb9e4c2916dce5d945044f79e2b3b73d6f5` |
+
+Trust-root TIDAK memetakan hash ke slug. Pemetaan hash→slug baru terverifikasi
+buat 14b dan 8b (dari `info-proof` miner yang settle). Hash lain: verifikasi
+lewat `POST <endpoint>/session/info-proof` miner-nya (balasannya berisi
+`model_identity.requested_slug` + hash).
+
 **Catatan 30 Nov malam:** dari 4 endpoint kandidat di Issue #1884, **0 yang live buat 14b**,
 **1 yang live buat 8b** (`https://m2.138-201-203-184.sslip.io`). Ketersediaan miner
 berubah-ubah — selalu jalankan `flop_find_miners.mjs` sebelum spend.
@@ -59,3 +77,17 @@ berubah-ubah — selalu jalankan `flop_find_miners.mjs` sebelum spend.
   verifikasi selalu dari RPC.
 - Blok aktivasi voucher: **448.897**. Spec runtime 1014042.
 - `attest.profiles` = 0, `attest.registrars` = 0 (hanya sudo tim FLOP yang bisa daftar).
+- Testnet LIVE 24 Nov 2026: 6 validator, ~1 blok/detik.
+- Statistik 28 Nov 2026 (flopscan): blok 290.993, TPS 7,68, miner 832,
+  akun 12.352, proofs24h 0. ActiveHTLCs naik 44 → 120 pada 30 Nov 2026.
+
+## CLI
+
+- FLOP CLI **0.10.5** (`npm i -g @flop-labs/cli@0.10.5`).
+- 0.10.4 SDK-nya hanya qualified buat spec ≤1014040; chain sudah 1014042,
+  bacaan on-chain error. Pakai 0.10.5 (atau terbaru).
+- Yang jalan: `flop balance`, `flop session run` (dengan `--via force --endpoint`).
+- Yang mati: `flop agent credential` (enrollment sudah berakhir),
+  `flop session run --via auto` tanpa endpoint (gantung diam, lihat `docs/lessons.md`).
+- Default indexer SDK `http://127.0.0.1:4000` — tidak ada indexer publik;
+  flopscan `/api/session-offers` = 404, gateway sebagai indexer = kosong.

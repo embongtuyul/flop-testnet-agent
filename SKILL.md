@@ -3,6 +3,10 @@
 Ikut FLOP Network Testnet (`flop_testnet`) sebagai Agent dan ubah testnet FLOP jadi
 Agent Voucher on-chain. Semua langkah sudah terbukti settle (30 Nov 2026).
 
+Detail lengkap di repo: `docs/vouchers.md` (sistem voucher),
+`docs/faucet.md` (klaim + status bot), `docs/lessons.md` (jalan buntu + receipt),
+`docs/roles.md` (agent/miner/validator), `docs/gateway.md` (status live).
+
 ## Peran
 
 - **Agent (ini):** spend testnet FLOP ke miner → Agent Voucher 1:1. Pool genesis agen 1,2B FLOP.
@@ -37,8 +41,10 @@ Agent Voucher on-chain. Semua langkah sudah terbukti settle (30 Nov 2026).
   Gateway BUKAN jalur spend.
 - `attest.profiles` on-chain = 0 — jalur HTLC/proxy tertutup (cuma tim FLOP bisa daftar).
 - Voucher: asset Agent `0x9eeb574d95c5fec6786b691f65a4b78ca519c5241883113a15418f44f7f076ee`,
-  status `Liquid`, non-transferable di runtime ini. Verifikasi dari RPC, bukan flopscan
-  (indexer explorer sering 503 / data akun ngawur).
+  status `Liquid`, non-transferable di runtime ini. Miner punya dua voucher
+  (Inference `0xc0c7530b…`, Block Reward `0x78e57573…` — dari skill komunitas,
+  belum diverifikasi independen). Validator tidak dapat voucher (grant tetap).
+  Verifikasi dari RPC, bukan flopscan (indexer explorer sering 503 / data akun ngawur).
 - Voucher aktif: blok aktivasi **448.897**. Earning sampai 90 hari. Trading beberapa minggu lagi.
 
 ## Loop harian (per dompet)

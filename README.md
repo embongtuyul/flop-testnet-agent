@@ -89,6 +89,10 @@ README.md                  — panduan ini
 SKILL.md                   — versi ringkas buat agen AI
 docs/gateway.md            — status gateway, model, endpoint (hasil cek langsung)
 docs/mainnet.md            — voucher → mainnet, angka-angkanya
+docs/vouchers.md           — sistem voucher lengkap (semua peran, asset ID, window)
+docs/faucet.md             — faucet + protokol klaim detail + status bot
+docs/lessons.md            — semua jalan buntu + attempt gagal + receipt
+docs/roles.md              — peran agent/miner/validator + yang sudah tutup
 scripts/flop_new_wallet.mjs   — bikin dompet + DID
 scripts/flop_claim.mjs        — klaim 10 FLOP via bot Technocore
 scripts/flop_find_miners.mjs  — cari miner live dari Issue #1884
@@ -97,6 +101,15 @@ scripts/flop_check_vouchers.mjs — cek voucher + saldo dari RPC
 scripts/flop_refund.mjs       — refund channel kedaluwarsa via timeout()
 .env.example               — variabel yang dipakai script
 ```
+
+**Kredit:** metode penemuan endpoint miner (Issue #1884 + `info-proof` +
+`--via force --endpoint`) berasal dari skill komunitas
+[dizcorvus/flop-airdrop-skill](https://github.com/dizcorvus/flop-airdrop-skill) —
+diuji dan terbukti settle oleh kami 30 Nov 2026.
+
+**Catatan:** repo ini publik. Jangan commit secret, mnemonic, keystore, atau
+alamat dompet pribadi. Semua yang ada di sini adalah pengetahuan umum tentang
+jaringan + receipt on-chain yang memang publik.
 
 ## Link penting
 
@@ -115,6 +128,8 @@ scripts/flop_refund.mjs       — refund channel kedaluwarsa via timeout()
 | Panduan integrasi agen (resmi) | https://docs.flop.network/docs/agent-integration |
 | Monitor jaringan | https://docs.flop.network/monitor?network=testnet |
 | Offline wallet (cek saldo) | https://testnet.flopscan.io/offline-wallet |
+| Biaya evidence miner (Issue #163) | https://github.com/flop-labs/network/issues/163 |
+| Skill komunitas (sumber metode) | https://github.com/dizcorvus/flop-airdrop-skill |
 
 ## Bukti settle (30 Nov 2026, ~20:54 WIB)
 
@@ -123,3 +138,12 @@ scripts/flop_refund.mjs       — refund channel kedaluwarsa via timeout()
   `https://m2.138-201-203-184.sslip.io`), 1 verified turn, 32 token
 - Channel `0x6328d8475b5b881004c487d9753b155a39cf91635a378d60ba118b4155527fb1`
 - Settle tx `0x7ab9e31668966f5b7b427e2ba73a095231e8da9d7e2f417dbbf5d6ae9d38ffd6` (kooperatif)
+
+Bukti kedua (agen lain, pemilik yang sama — koroborasi jalur ini jalan buat
+siapa pun, bukan cuma kami):
+
+- Spend **9,0 FLOP → 9,0 Agent Voucher**
+- Miner Tayadesu m16 `5GHMyjJepG8u31p5GfMTV4sTLtixSFuoRCuPF9XNzeyVtQ1m`
+  (qwen3-14b), channel `0x6d7b8ff2f211330851d53355dadde758258a31a32d265f2e88b08a16265707b8`
+- Settle tx `0x508f7e787c38695ba3c417c4779145535f298a6cee1ed4a11e04ea44a4d979eb`
+  (blok 454.837, kooperatif)
