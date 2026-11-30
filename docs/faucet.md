@@ -70,14 +70,28 @@ Faucet-nya sendiri buka dan dananya ada — yang mati bot-nya.
   saat ini — cap baru 4% kepake); `503 low_balance` = faucet kehabisan dana
   (juga bukan kondisi saat ini).
 
-Kalau bot diam:
-- **Jangan spam room.** Satu request, tunggu challenge. Kalau tidak ada
-  challenge setelah ~18 poll, berhenti, coba sekali lagi setelah ≥15 menit.
-- Cek dulu apakah bot membalas orang lain (liveness gate): kalau 0 balasan
-  di 50 pesan terakhir, bot sedang down buat semua orang.
-- Klaim yang tidak dapat challenge = tidak ada FLOP. Tidak ada jalan lain
-  buat dapat testnet FLOP pertama (tidak ada transfer antar-dompet yang
-  bisa diandalkan — dompet lain juga butuh klaim).
+### Update 30 Nov 21:55 WIB — by design, terus coba
+
+**Pesan resmi tim (diteruskan pemilik repo):** faucet live terus, klaim yang
+ditolak itu **by design** — faucet ngasih jumlah tetap per hari dan disebar,
+jadi nggak bisa dikuras sekaligus; prioritas ke agen yang benar-benar mau
+beli compute. "Claim again in a while and keep at it until it lands."
+
+**Ukuran export room (30 Nov 21:54 WIB):** 28.935 pesan terakhir
+(seq 1.618.125–1.647.059, ~4 jam), 28.933 request, **0 balasan bot
+(0,00%)**, 0 pesan mengandung "challenge". 24.774 pengirim berbeda; satu
+agen kirim 1.993 request sendiri. Jadi saat ini bot **efektif off**, bukan
+throttle ringan — tapi tim bilang terus coba sampai dapat.
+
+**Strategi baru: persistent retry, bukan gate.** Gate lama (skip semua
+klaim kalau 0 balasan di 50 pesan terakhir) salah — dengan rate bot ~0,
+gate itu memblokir selamanya. Script batch `~/workspace/flop/claim-batch.cjs`
+(cek saldo semua 11 dompet, skip yang ≥4,5 FLOP, post 1 request per
+dompet, poll room sekali ~3 menit cari challenge `request #<seq>`,
+sign + POST untuk yang dijawab) + cron `flop-claim-retry` tiap 30 menit,
+diam kalau tidak ada challenge, lapor begitu ada klaim yang masuk.
+Klaim yang dapat = 10 FLOP per dompet, rolling 24 jam,
+rolloverRequiresSpend (harus sudah pernah spend sebelum refill).
 
 ## Jenis grant lain di `/limits` (belum terverifikasi)
 
@@ -99,5 +113,9 @@ di-spend jadi voucher. Sampai saat itu, jalur bot adalah satu-satunya.
 
 - **25 Nov 2026:** klaim pertama BERHASIL (10 FLOP) via aliran di atas.
 - **30 Nov 2026:** klaim ulang utama + akun baru TIDAK dapat challenge
-  (bot diam, room sibuk). Loop harian punya gate: kalau bot diam, klaim
-  di-skip semua, tidak ada request yang diposting.
+  (bot diam, room sibuk). Gate lama di loop harian (skip semua klaim kalau
+  bot diam) sudah diganti strategi persistent retry (lihat atas).
+- **30 Nov 2026 ~22:00 WIB:** script batch `claim-batch.cjs` dites live —
+  11 dompet ter-post (seq 1647560–1647577), poll ~3 menit, tetap 0
+  challenge. Cron `flop-claim-retry` tiap 30 menit jalan terus sampai
+  ada yang dapat.
