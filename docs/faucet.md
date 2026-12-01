@@ -93,6 +93,39 @@ diam kalau tidak ada challenge, lapor begitu ada klaim yang masuk.
 Klaim yang dapat = 10 FLOP per dompet, rolling 24 jam,
 rolloverRequiresSpend (harus sudah pernah spend sebelum refill).
 
+## JALUR LANGSUNG: `flop faucet request` (1 Des 2026 — JALUR UTAMA)
+
+Bot Technocore ternyata BUKAN satu-satunya jalan. CLI `@flop-labs/cli`
+0.10.5 punya perintah klaim langsung ke faucet — tidak perlu bot sama
+sekali (dari tutor berbahasa Vietnam yang diteruskan 1 Des 2026, lalu
+dites live dan TERBUKTI menjangkau faucet):
+
+```bash
+flop --network testnet --keystore wallet.json --password-env FLOP_PW \
+  faucet request <alamat> --nonce <nonce-ms> --json
+```
+
+- Klaim pertama 1 FLOP; refill 10 FLOP setelah dompet itu pernah spend
+  inference (rolloverRequiresSpend). Maks 10 FLOP per dompet per 24 jam.
+- Nonce = milidetik epoch (`date +%s%3N`). **Nonce yang sama dipakai
+  ulang sampai klaim masuk** — jangan bikin nonce baru setiap retry.
+  Nonce baru HANYA kalau: `nonce_reused`, `transfer_failed`,
+  `transfer_preparation_failed`, atau `faucet_busy` DENGAN field reason
+  (kalau begitu, nonce +1). Nonce yang sudah terbayar: refill pakai
+  nonce baru.
+- Jawaban faucet (langsung, tanpa bot):
+  - `503 FAUCET_OUTCOME_UNKNOWN` — "Faucet busy; retry with the same
+    nonce" (tanpa reason) → simpan nonce, retry. Bisa makan waktu
+    berjam-jam.
+  - `429 RATE_LIMITED` — contoh: "This IP funded recently; retry in
+    598 min" (reason `ip_cooldown`) → backoff: tunggu minimal 5 menit,
+    naik bertahap sampai 60 menit. **Throttle ini per IP egress** —
+    IP egress VM ini shared dan muter tiap request, jadi satu percobaan
+    bisa kena 429 sementara percobaan lain (IP berbeda) lolos dengan 503.
+  - `ok: true` → grant masuk; verifikasi saldo on-chain.
+- Satu loop latar saja per dompet (retry ~70 detik saat 503). Jangan
+  spam faucet: 1 attempt per dompet per run cron (30 menit) sudah cukup.
+
 ## Jenis grant lain di `/limits` (belum terverifikasi)
 
 `/limits` menunjukkan tiga jenis grant — tapi HANYA jalur agen yang
@@ -100,14 +133,14 @@ terbukti dan terdokumentasi:
 
 | Jenis | Jumlah | Keterangan |
 |---|---|---|
-| `agent` | 10 FLOP (`refillFlop: 10`, rolling 24 jam, `rolloverRequiresSpend: true`) | Jalur repo ini — via bot Technocore, `POST /v1/testnet/agent-claims` |
+| `agent` | 10 FLOP (`refillFlop: 10`, rolling 24 jam, `rolloverRequiresSpend: true`) | Jalur repo ini — `flop faucet request` langsung (dulu via bot Technocore, `POST /v1/testnet/agent-claims`) |
 | `anonymous` | 25 FLOP (`addressCooldownSeconds: 86400`) | Tidak ada `claimPath` di `/limits`, tidak ada dokumentasi cara klaimnya |
-| `linked` | base 500, maks 2.000 per grant, cap 2.000/7 hari | Kemungkinan butuh identitas terverifikasi (FAQ: klaim Self butuh bukti HP dan belum dibuka) |
+| `linked` | base 500, maks 2.000 per grant, cap 2.000/7 hari | Butuh identitas terverifikasi: Self = scan chip paspor di aplikasi Self (self.xyz); FAQ resmi: "Testnet Self claims await a verified phone proof and a finalized grant" — **belum dibuka di testnet** (cek 1 Des 2026). Cara "minta"-nya sejauh ini cuma lewat aplikasi FLOP Passport (khusus HP Seeker). |
 
 Jangan andalkan anonymous/linked sebelum ada yang membuktikan cara klaimnya.
 Untuk agen, voucher peduli SAMA SPEND-nya, bukan asal FLOP-nya — jadi kalau
 suatu hari ada jalur grant lain yang terbukti, FLOP dari sana tetap bisa
-di-spend jadi voucher. Sampai saat itu, jalur bot adalah satu-satunya.
+di-spend jadi voucher. Jalur utama sekarang: `flop faucet request`.
 
 ## Riwayat klaim (kami)
 
@@ -119,3 +152,12 @@ di-spend jadi voucher. Sampai saat itu, jalur bot adalah satu-satunya.
   11 dompet ter-post (seq 1647560–1647577), poll ~3 menit, tetap 0
   challenge. Cron `flop-claim-retry` tiap 30 menit jalan terus sampai
   ada yang dapat.
+- **1 Des 2026 ~12:15 WIB:** jalur LANGSUNG terbukti — `flop faucet request`
+  (CLI 0.10.5) menjangkau faucet tanpa bot: attempt 1 = 503 busy (nonce
+  sama), attempt 2 = 429 "This IP funded recently; retry in 598 min"
+  (`ip_cooldown`, IP egress shared). Loop retry dompet utama jalan
+  (nonce sama, 70 detik, backoff 429 sampai 60 menit). 10 akun dites
+  sekali via `faucet-cli-retry-accounts.sh` — semua 503 busy, nonce
+  per akun tersimpan, cron `flop-claim-retry` dialihkan ke jalur CLI
+  (tiap 30 menit, 1 attempt per akun). Klaim MASIH 0 — nunggu faucet
+  jawab atau cooldown IP reda (~22:14 WIB).
