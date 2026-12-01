@@ -161,3 +161,10 @@ di-spend jadi voucher. Jalur utama sekarang: `flop faucet request`.
   per akun tersimpan, cron `flop-claim-retry` dialihkan ke jalur CLI
   (tiap 30 menit, 1 attempt per akun). Klaim MASIH 0 — nunggu faucet
   jawab atau cooldown IP reda (~22:14 WIB).
+- **1 Des 2026 ~15:54 WIB (update resmi tim):** faucet "is not down" —
+  limit memang by design "to protect the network from bots", diminta
+  "keep trying". Itu persis yang dilakukan loop retry kita (dompet utama
+  attempt 63 per 15:54 WIB, semua 503; 10 akun tiap 30 menit, 0 klaim).
+  Free trial resmi ended; ada panduan baru di flop.finance buat jalanin
+  Claude Code/Codex di Devnet dari wallet sendiri (Devnet tetap tidak
+  menghasilkan voucher).
