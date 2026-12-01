@@ -101,6 +101,34 @@ atau sumber kedua — jangan andalkan browser buat buka X.
 - Skill lain yang hanya baca gateway/indexer akan mentok di titik yang sama:
   enrollment mati, indexer kosong, profiles 0.
 
+### 11. Sesi 0,9 FLOP ke miner tensormesh GAGAL (1 Des 2026)
+
+- Miner `5Hmtfq6pvbGLQnjmrcTuQX87anHmXKsS464Y7vAUBBJmhj9y`
+  (`edge-01.f.tensormesh.app`, qwen3-8b) **terverifikasi hidup** via
+  `POST /session/info-proof` (ready, genesis + miner cocok) — tapi sesi
+  `--via force --endpoint` 0,9 FLOP tetap gagal: channel kebuka
+  (`0xcb0ff3c9136d53b7bf01044b85613a3aa7104bf864f129bd1c937758e7a6a0be`,
+  blok 515.610, `forceOpen`, escrow 0,9 FLOP) tapi miner **tidak pernah
+  attest**; CLI menggantung melewati batas 20 menit, di-kill.
+- Refund via `computeChannel.timeout()` berhasil,
+  tx `0x7a4482ecc47cae02efa7fba40985819fa761f954eb9e2b6063632b60454c1977`,
+  saldo kembali 2,2401 FLOP, voucher tetap 7,5.
+- Pelajaran: `info-proof` ready **bukan** jaminan sesi settle — pola gagalnya
+  sama persis dengan sesi 2,0 FLOP ke m2. Satu-satunya settle yang terbukti
+  dari VM ini tetap m2 7,5 FLOP.
+
+### 12. CLI tidak bisa nyambung RPC kalau timeout default
+
+- `flop` CLI default RPC timeout 10 detik — terlalu pendek buat handshake
+  websocket lewat egress proxy yang lambat. Gejala: `RPC_UNREACHABLE`
+  berulang, padahal RPC-nya hidup (skrip polkadot langsung bisa konek).
+- Solusi: `FLOP_RPC_TIMEOUT_MS=60000` + `--offline` (skip release check).
+- `flop channel list` menggantung (query berat); scan
+  `computeChannel.channels.entries()` juga terlalu lambat (>10 menit).
+  Untuk cari channel ID: binary search nonce dompet per blok
+  (skrip `find-channel-open.mjs`), lalu baca event `ForceOpenRequested`
+  di blok tersebut.
+
 ## Yang BERHASIL (pembanding)
 
 - Settle 7,5 FLOP → 7,5 Agent Voucher, 30 Nov 2026 ~20:54 WIB, miner
